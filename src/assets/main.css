@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/*
+ * Company: Bonifade Technologies
+ * Developer: Bowofade Oyerinde
+ * Email: biz@bowofade.com
+ * Date Created: 2026-02-20
+ * Last Modified: 2026-02-20
+ *
+ * Design System — Nuxt UI + Tailwind CSS 4
+ * Theme: Milk & Cocoa Butter
+ * Reference: https://ui.nuxt.com/docs/getting-started/theme/design-system
+ */
+
+/* ─── Design Tokens ─── */
+@theme {
+  /* Typography */
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl:
+    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* ─── Milk & Cocoa Butter Extra Colors ─── */
+  /* These are available as Tailwind utilities: bg-cocoa-500, text-butter-400, etc. */
+
+  /* Cocoa — rich warm browns */
+  --color-cocoa-50: #fdf8f3;
+  --color-cocoa-100: #f9eede;
+  --color-cocoa-200: #f2dabb;
+  --color-cocoa-300: #e8bf8e;
+  --color-cocoa-400: #dda05f;
+  --color-cocoa-500: #d48642;
+  --color-cocoa-600: #c66e37;
+  --color-cocoa-700: #a5562f;
+  --color-cocoa-800: #85462c;
+  --color-cocoa-900: #6c3b26;
+  --color-cocoa-950: #3a1d12;
+
+  /* Butter — golden warm tones */
+  --color-butter-50: #fffdf5;
+  --color-butter-100: #fef8e1;
+  --color-butter-200: #fdefc3;
+  --color-butter-300: #fbe29b;
+  --color-butter-400: #f8cf62;
+  --color-butter-500: #f2b93c;
+  --color-butter-600: #df9a20;
+  --color-butter-700: #b97619;
+  --color-butter-800: #965d1b;
+  --color-butter-900: #7b4c1a;
+  --color-butter-950: #47280b;
+
+  /* Espresso — deep dark browns */
+  --color-espresso-50: #f7f3ef;
+  --color-espresso-100: #eae2d8;
+  --color-espresso-200: #d5c4b0;
+  --color-espresso-300: #bea183;
+  --color-espresso-400: #ab845e;
+  --color-espresso-500: #9c7150;
+  --color-espresso-600: #855c43;
+  --color-espresso-700: #6c4939;
+  --color-espresso-800: #5a3d33;
+  --color-espresso-900: #4c352e;
+  --color-espresso-950: #2a1b17;
+}
+
+/*
+ * ─── Nuxt UI Color Mapping ───
+ * Map our Cocoa Butter palette to Nuxt UI's --ui-color-* CSS variables.
+ * This is the correct way to use custom colors with Nuxt UI's semantic system.
+ *
+ * primary  → Cocoa (warm brown) — CTAs, buttons, active states
+ * secondary → Butter (golden) — secondary actions, accents
+ * neutral  → Milk-toned stone — backgrounds, text, borders
+ *
+ * The neutral scale uses warm-tinted stone tones for a cohesive milky feel.
+ */
+
+:root,
+.light {
+  /* Primary → Cocoa */
+  --ui-color-primary-50: #fdf8f3;
+  --ui-color-primary-100: #f9eede;
+  --ui-color-primary-200: #f2dabb;
+  --ui-color-primary-300: #e8bf8e;
+  --ui-color-primary-400: #dda05f;
+  --ui-color-primary-500: #d48642;
+  --ui-color-primary-600: #c66e37;
+  --ui-color-primary-700: #a5562f;
+  --ui-color-primary-800: #85462c;
+  --ui-color-primary-900: #6c3b26;
+  --ui-color-primary-950: #3a1d12;
+  --ui-primary: var(--ui-color-primary-500);
+
+  /* Secondary → Butter */
+  --ui-color-secondary-50: #fffdf5;
+  --ui-color-secondary-100: #fef8e1;
+  --ui-color-secondary-200: #fdefc3;
+  --ui-color-secondary-300: #fbe29b;
+  --ui-color-secondary-400: #f8cf62;
+  --ui-color-secondary-500: #f2b93c;
+  --ui-color-secondary-600: #df9a20;
+  --ui-color-secondary-700: #b97619;
+  --ui-color-secondary-800: #965d1b;
+  --ui-color-secondary-900: #7b4c1a;
+  --ui-color-secondary-950: #47280b;
+  --ui-secondary: var(--ui-color-secondary-500);
+
+  /* Neutral → Warm Milk tones (stone-inspired) */
+  --ui-color-neutral-50: #faf8f6;
+  --ui-color-neutral-100: #f5f0eb;
+  --ui-color-neutral-200: #e7dfda;
+  --ui-color-neutral-300: #d6cbc2;
+  --ui-color-neutral-400: #b8a99c;
+  --ui-color-neutral-500: #9c8d7f;
+  --ui-color-neutral-600: #827264;
+  --ui-color-neutral-700: #6b5d52;
+  --ui-color-neutral-800: #594e45;
+  --ui-color-neutral-900: #4c423b;
+  --ui-color-neutral-950: #282220;
+}
+
+.dark {
+  /* Primary → Cocoa (same scale, Nuxt UI handles dark theme internally) */
+  --ui-color-primary-50: #fdf8f3;
+  --ui-color-primary-100: #f9eede;
+  --ui-color-primary-200: #f2dabb;
+  --ui-color-primary-300: #e8bf8e;
+  --ui-color-primary-400: #dda05f;
+  --ui-color-primary-500: #d48642;
+  --ui-color-primary-600: #c66e37;
+  --ui-color-primary-700: #a5562f;
+  --ui-color-primary-800: #85462c;
+  --ui-color-primary-900: #6c3b26;
+  --ui-color-primary-950: #3a1d12;
+  --ui-primary: var(--ui-color-primary-500);
+
+  /* Secondary → Butter */
+  --ui-color-secondary-50: #fffdf5;
+  --ui-color-secondary-100: #fef8e1;
+  --ui-color-secondary-200: #fdefc3;
+  --ui-color-secondary-300: #fbe29b;
+  --ui-color-secondary-400: #f8cf62;
+  --ui-color-secondary-500: #f2b93c;
+  --ui-color-secondary-600: #df9a20;
+  --ui-color-secondary-700: #b97619;
+  --ui-color-secondary-800: #965d1b;
+  --ui-color-secondary-900: #7b4c1a;
+  --ui-color-secondary-950: #47280b;
+  --ui-secondary: var(--ui-color-secondary-500);
+
+  /* Neutral → Warm Espresso tones (same direction: 50=lightest, 950=darkest) */
+  --ui-color-neutral-50: #f7f3ef;
+  --ui-color-neutral-100: #eae2d8;
+  --ui-color-neutral-200: #d5c4b0;
+  --ui-color-neutral-300: #bea183;
+  --ui-color-neutral-400: #ab845e;
+  --ui-color-neutral-500: #9c7150;
+  --ui-color-neutral-600: #855c43;
+  --ui-color-neutral-700: #6c4939;
+  --ui-color-neutral-800: #3d2e26;
+  --ui-color-neutral-900: #2a1f1a;
+  --ui-color-neutral-950: #1a110d;
+}
+
+/* ─── Base Styles ─── */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+/* ─── Transitions ─── */
+@utility transition-base {
+  transition-property:
+    color, background-color, border-color, text-decoration-color, fill, stroke,
+    opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+@utility transition-slow {
+  transition-property:
+    color, background-color, border-color, text-decoration-color, fill, stroke,
+    opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
+/* ─── Scrollbar ─── */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-color-neutral-300) transparent;
+}
+
+.dark .scrollbar-thin {
+  scrollbar-color: var(--ui-color-neutral-700) transparent;
+}
