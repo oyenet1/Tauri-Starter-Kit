@@ -834,7 +834,7 @@ Instead of manually creating icons for macOS, Windows, Linux, Android, and iOS, 
 2. Run the icon generation script:
 
 ```bash
-bun run tauri:icon src-tauri/app-icon.png
+bun tauri icon src-tauri/app-icon.png
 ```
 
 This will automatically populate the `src-tauri/icons/`, `src-tauri/gen/android/app/src/main/res/`, and `src-tauri/gen/apple/App_iOS/Images.xcassets/` directories with the correctly sized and formatted icons for every platform.
@@ -928,7 +928,7 @@ Tauri includes a powerful auto-updater via `@tauri-apps/plugin-updater`. For sec
 To generate a secure private/public keypair for signing releases, run the included utility script:
 
 ```bash
-bun run tauri:signer -w ~/.tauri/myapp.key
+bunx tauri signer generate -w ~/.tauri/myapp.key
 ```
 
 This generates your private key (keep this secret, e.g., in GitHub Actions Secrets as `TAURI_PRIVATE_KEY`) and a `.pub` file containing your public key (which goes in your `tauri.conf.json`).
