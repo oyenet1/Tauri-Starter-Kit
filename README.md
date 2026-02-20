@@ -667,6 +667,322 @@ pub fn run() {
 
 ---
 
+## Mobile Development (Android & iOS)
+
+Tauri v2 extends your desktop app to mobile platforms (Android and iOS). You can build, sign, and publish them just like native apps.
+
+### Initializing Mobile Targets
+
+Before developing for mobile, you must initialize the targets:
+
+```bash
+# Initialize Android
+bun run tauri android init
+
+# Initialize iOS
+bun run tauri ios init
+```
+
+### Development & Building
+
+You can run the app directly on a connected device or emulator:
+
+```bash
+# Run on Android emulator/device
+bun run tauri:android
+
+# Run on iOS simulator/device
+bun run tauri:ios
+```
+
+To build production-ready packages (`APK`/`AAB` for Android, `IPA` for iOS):
+
+```bash
+# Build Android release
+bun run tauri android build
+
+# Build iOS release
+bun run tauri ios build
+```
+
+### Publishing to App Stores
+
+#### Android (Google Play Store)
+
+Tauri generates `.apk` and `.aab` files in `src-tauri/gen/android/app/build/outputs/`.
+To publish to the Play Store, you must sign the Release `.aab` bundle. You can do this by opening the `src-tauri/gen/android` project in **Android Studio**, or by setting up environment variables (`NDK_HOME`, `ANDROID_HOME`) and using a `.keystore` file defined in `build.gradle` or via GitHub Actions.
+
+#### iOS (Apple App Store)
+
+Tauri builds for iOS require Xcode. Running `tauri ios build` generates an Xcode Archive.
+To export for the App Store via CLI, use the export method flag:
+
+```bash
+bun run tauri ios build --export-method app-store-connect
+```
+
+You will need an active Apple Developer account and appropriate provisioning profiles/certificates.
+
+---
+
+## Adding Custom Native Code (Swift / Kotlin)
+
+Tauri v2 supports writing custom native code for mobile platforms using Tauri Plugins, allowing you to interface directly with Android (Kotlin) and iOS (Swift) APIs.
+
+### 1. Initialize a Plugin
+
+Plugins are typically created as a separate package. First, initialize a plugin:
+
+```bash
+bun run tauri plugin init --name my-native-plugin --api --android --ios
+```
+
+### 2. Write Android Native Code (Kotlin)
+
+Inside the plugin's `android/src/main/java/` directory, create your Kotlin class extending `Plugin`. Use the `@Command` annotation for methods you want to expose.
+
+```kotlin
+package com.plugin.example
+
+import android.app.Activity
+import app.tauri.annotation.Command
+import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.JSObject
+import app.tauri.plugin.Plugin
+import app.tauri.plugin.Invoke
+
+@TauriPlugin
+class ExamplePlugin(private val activity: Activity): Plugin(activity) {
+    @Command
+    fun nativeAction(invoke: Invoke) {
+        val value = invoke.getString("value") ?: ""
+        val ret = JSObject()
+        ret.put("response", "Kotlin says: $value")
+        invoke.resolve(ret)
+    }
+}
+```
+
+### 3. Write iOS Native Code (Swift)
+
+Inside the plugin's `ios/Sources/` directory, write your Swift code conforming to the `Plugin` protocol.
+
+```swift
+import UIKit
+import WebKit
+import Tauri
+
+class ExamplePlugin: Plugin {
+  @objc public func nativeAction(_ invoke: Invoke) throws {
+    let value = invoke.getString("value")
+    invoke.resolve(["response": "Swift says: \(value ?? "")"])
+  }
+}
+
+@_cdecl("init_plugin_example")
+func initPlugin(name: SRString, webview: WKWebView?) {
+  Tauri.registerPlugin(webview: webview, name: name.toString(), plugin: ExamplePlugin())
+}
+```
+
+### 4. Register in Rust
+
+In your main `lib.rs`, register the native plugins for different platforms:
+
+```rust
+use tauri::{plugin::{Builder, TauriPlugin}, Runtime};
+
+#[cfg(target_os = "ios")]
+tauri::ios_plugin_binding!(init_plugin_example);
+
+pub fn init<R: Runtime>() -> TauriPlugin<R> {
+  Builder::new("example")
+    .setup(|app, api| {
+      #[cfg(target_os = "android")]
+      api.register_android_plugin("com.plugin.example", "ExamplePlugin")?;
+
+      #[cfg(target_os = "ios")]
+      api.register_ios_plugin(init_plugin_example)?;
+
+      Ok(())
+    })
+    .build()
+}
+```
+
+Then invoke it from Vue:
+
+```ts
+import { invoke } from "@tauri-apps/api/core";
+
+const response = await invoke("plugin:example|nativeAction", {
+  value: "Hello Native!",
+});
+```
+
+---
+
+## Icon Generation & Recommended Tauri Plugins
+
+Tauri provides official plugins to extend your app's native capabilities without writing Rust code, as well as a powerful CLI tool for generating icons for all platforms.
+
+### Generate App Icons
+
+Instead of manually creating icons for macOS, Windows, Linux, Android, and iOS, you can generate them all from a single source image (e.g., `app-icon.png` in your project root).
+
+1. Ensure your source image is a square PNG (preferably `1024x1024` or larger).
+2. Run the icon generation script:
+
+```bash
+bun run tauri:icon src-tauri/app-icon.png
+```
+
+This will automatically populate the `src-tauri/icons/`, `src-tauri/gen/android/app/src/main/res/`, and `src-tauri/gen/apple/App_iOS/Images.xcassets/` directories with the correctly sized and formatted icons for every platform.
+
+### Highly Recommended Plugins
+
+You can install official Tauri plugins via the CLI: `bun run tauri add [plugin-name]`. Here are the most useful ones for a modern SaaS app:
+
+#### 1. Store (`@tauri-apps/plugin-store`)
+
+**Best for:** Persisting user settings, JWT tokens (if not using HttpOnly cookies), and local preferences across app restarts.
+
+```bash
+bun run tauri add store
+```
+
+```typescript
+import { load } from "@tauri-apps/plugin-store";
+const store = await load("settings.json", { autoSave: true });
+await store.set("theme-preference", "dark");
+```
+
+#### 2. Deep Linking / URI Scheme (`@tauri-apps/plugin-deep-link`)
+
+**Best for:** OAuth callbacks, opening your app from email links, or sharing specific app states (e.g., `myapp://dashboard/invoices/123`).
+
+```bash
+bun run tauri add deep-link
+```
+
+```typescript
+import { onOpenUrl } from "@tauri-apps/plugin-deep-link";
+await onOpenUrl((urls) => {
+  console.log("App opened with URLs:", urls);
+  // Route user to the appropriate page
+});
+```
+
+#### 3. FS (File System) (`@tauri-apps/plugin-fs`)
+
+**Best for:** Saving generated reports (PDFs/CSVs), reading local config files, or caching downloaded images directly to the user's hard drive.
+
+```bash
+bun run tauri add fs
+```
+
+```typescript
+import { writeTextFile, BaseDirectory } from "@tauri-apps/plugin-fs";
+await writeTextFile("report.csv", "id,name\n1,Fade", {
+  dir: BaseDirectory.Document,
+});
+```
+
+#### 4. Dialog (`@tauri-apps/plugin-dialog`)
+
+**Best for:** Native file pickers (e.g., "Upload Avatar" or "Select Folder") and native OS warning/confirmation modal popups.
+
+```bash
+bun run tauri add dialog
+```
+
+```typescript
+import { open } from "@tauri-apps/plugin-dialog";
+const selected = await open({
+  multiple: false,
+  filters: [{ name: "Images", extensions: ["png", "jpeg"] }],
+});
+```
+
+#### 5. Autostart (`@tauri-apps/plugin-autostart`)
+
+**Best for:** Launching your app automatically when the user logs into their OS (perfect for background utilities).
+
+```bash
+bun run tauri add autostart
+```
+
+```typescript
+import { enable, isEnabled } from "@tauri-apps/plugin-autostart";
+if (!(await isEnabled())) await enable();
+```
+
+---
+
+## OTA Updates (Over-The-Air) & Security
+
+Tauri includes a powerful auto-updater via `@tauri-apps/plugin-updater`. For security, updates must be cryptographically signed.
+
+### Generating Signing Keys
+
+To generate a secure private/public keypair for signing releases, run the included utility script:
+
+```bash
+bun run tauri:signer -w ~/.tauri/myapp.key
+```
+
+This generates your private key (keep this secret, e.g., in GitHub Actions Secrets as `TAURI_PRIVATE_KEY`) and a `.pub` file containing your public key (which goes in your `tauri.conf.json`).
+
+---
+
+## Background Jobs & Polling
+
+Because Tauri pauses JavaScript execution when the webview is suspended (especially on mobile) or hidden, **background jobs should be written in Rust**.
+
+The best place to spawn background workers is in the `setup` lifecycle hook in `src-tauri/src/lib.rs`:
+
+```rust
+use tauri::{Manager, plugin::Builder};
+use std::time::Duration;
+
+pub fn run() {
+    tauri::Builder::default()
+        .setup(|app| {
+            let app_handle = app.handle().clone();
+
+            // Spawn a background thread that runs independently of the UI
+            std::thread::spawn(move || {
+                loop {
+                    println!("Running background job...");
+                    // Emit an event to the Vue frontend if needed
+                    app_handle.emit("background-tick", "Job completed").unwrap();
+
+                    std::thread::sleep(Duration::from_secs(60)); // Run every 60s
+                }
+            });
+
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+You can then listen for these background ticks in Vue:
+
+```typescript
+import { listen } from "@tauri-apps/api/event";
+import { onMounted } from "vue";
+
+onMounted(async () => {
+  await listen("background-tick", (event) => {
+    console.log("Background job tick:", event.payload);
+  });
+});
+```
+
+---
+
 ## Adding New Features
 
 ### 1. New Page

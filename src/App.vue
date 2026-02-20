@@ -11,10 +11,11 @@
 -->
 
 <script setup lang="ts">
+import { computed, type Component } from "vue";
+import { useRoute } from "vue-router";
 import GuestLayout from "@/layouts/GuestLayout.vue";
 import AuthLayout from "@/layouts/AuthLayout.vue";
 import AdminLayout from "@/layouts/AdminLayout.vue";
-import type { Component } from "vue";
 
 const route = useRoute();
 
